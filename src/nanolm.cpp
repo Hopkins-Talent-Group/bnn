@@ -39,6 +39,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -1102,7 +1103,7 @@ static bool train(
 // ─────────────────────────────────────────────────────────────────────────────
 // 20.  Main
 // ─────────────────────────────────────────────────────────────────────────────
-int main(int argc, char* argv[]) {
+static int run_cli(int argc, char* argv[]) {
     if (argc < 2) {
         std::printf(
             "Usage:\n"
@@ -1145,4 +1146,13 @@ int main(int argc, char* argv[]) {
     }
 
     return 0;
+}
+
+int main(int argc, char* argv[]) {
+    try {
+        return run_cli(argc, argv);
+    } catch (const std::exception& error) {
+        std::fprintf(stderr, "nanolm: %s\n", error.what());
+        return 1;
+    }
 }

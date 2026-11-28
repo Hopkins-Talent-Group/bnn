@@ -6,6 +6,8 @@
 #include <fstream>
 #include <iomanip>
 #include <cctype>
+#include <exception>
+#include <stdexcept>
 #include "binary_skill.hpp"
 
 struct StatResult {
@@ -91,7 +93,7 @@ void require_oracle_match(const bnn::BinarySkillReader& reader,
     }
 }
 
-int main(int argc, char* argv[]) {
+static int run_benchmarks(int argc, char* argv[]) {
     std::string bin_path = "secondbrain.bin";
     if (argc >= 2) bin_path = argv[1];
 
@@ -283,4 +285,13 @@ int main(int argc, char* argv[]) {
     }
 
     return 0;
+}
+
+int main(int argc, char* argv[]) {
+    try {
+        return run_benchmarks(argc, argv);
+    } catch (const std::exception& error) {
+        std::cerr << "benchmark_runner: " << error.what() << '\n';
+        return 1;
+    }
 }

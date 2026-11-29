@@ -35,6 +35,8 @@ Source: https://github.com/vitrixLab/bnn/blob/b2828db52ef6775e72ce5c4db64a3e3d84
 - Keep the historical checklist labeled as the original proposal.
 - Give the verified branch findings (1,207,936 params, LR schedule present, data-size rule unvalidated) their own disposition separate from the historical checklist.
 - Issue #40 remains open; no PR with `feature/nanolm-training-upgrade` as head branch was returned by GitHub.
+- The W1 fix at `ccbb6ac` preserves NUL bytes when loading a vocabulary on `fix/nanolm-token-safety`. The training branch at `cc138db` still stops at NUL. Checkpoint recovery and verification of corpus identity on that branch remain open. [W1 fix](https://github.com/vitrixLab/bnn/commit/ccbb6acb2aeb8421e5784f7a0ce6ffd3c707e892) · [Training-branch vocabulary reader](https://github.com/vitrixLab/bnn/blob/cc138db4387fba331b167fa89b75feb3bb4cc480/src/nanolm.cpp#L875-L881) · [Issue #40 checkpoint evidence](https://github.com/vitrixLab/bnn/issues/40#issuecomment-7253159782)
+
 ## Traceability
 
 - GitHub issue: https://github.com/vitrixLab/bnn/issues/40

@@ -30,7 +30,7 @@ Issue #30 is the master architecture-audit dashboard. It maintains five separate
 | Resolved item | N-02 | — | Generation-position defect recorded resolved; do not reopen without new exact-SHA evidence |
 
 ### Prioritized workstream sequence
-1. W1 — nanoLM token safety: N-04/N-06
+1. W1 — nanoLM token safety (N-04/N-06), implemented on `fix/nanolm-token-safety` and awaiting independent review.
 2. W2 — quantization numerical contract: Q-01–Q-04 (preserve PR #15 / Issue #21 as acceptance gate)
 3. W3 — benchmark evidence contract: M-01/M-02/M-03/M-08/M-09/M-10 (coordinate #8/#12/#13/#26)
 4. W4 — Binary-Skill format and CLI: M-04–M-07 and BS-01
@@ -38,6 +38,12 @@ Issue #30 is the master architecture-audit dashboard. It maintains five separate
 6. W6 — nanoLM training/CLI contracts: N-03/N-05
 7. W7 — research specification reconciliation: SPEC-01
 8. W8 — architecture boundary documentation: ARCH-01
+
+### W1 remediation status
+
+On 29 November 2026, `fix/nanolm-token-safety` contained the fix at `ccbb6ac`, one commit ahead of `main` at `b2828db`. Training and inference reject out-of-range token IDs before accessing model data. Generation checks the tokenizer size against the checkpoint, and loading a vocabulary rejects duplicate entries and preserves NUL bytes. Checkpoints record only vocabulary size, so they cannot identify a different alphabet of equal size. [Finding register at caec95f](https://github.com/vitrixLab/bnn/issues/30#issuecomment-6683004590) · [Fix and regression tests](https://github.com/vitrixLab/bnn/commit/ccbb6acb2aeb8421e5784f7a0ce6ffd3c707e892)
+
+All 14 GitHub checks passed at the fix commit. The nanoLM workflow built with GCC, Clang, and MSVC. Its Linux sanitizer job compiled with ASan/UBSan, and its separate GCC sandbox job ran all six harness tests. Issue #30 remains open. The branch has no PR, and independent review and merge are pending. [nanoLM CI](https://github.com/vitrixLab/bnn/actions/runs/46248604846) · [Six-test sandbox](https://github.com/vitrixLab/bnn/actions/runs/46248604846/job/141301383460) · [Full verification record](../prioritized-remediation-plan-2026-11-29.md#remediation-status-on-29-november-2026)
 
 ## Acceptance criteria
 

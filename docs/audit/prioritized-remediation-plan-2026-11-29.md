@@ -8,8 +8,8 @@
 ## Remediation status on 29 November 2026
 
 - **P0 · Issue #21 / PR #15.** The rounding review is on hold pending a Cline pre-edit report or a new PR #15 commit reported by the user. [Issue #22 coordination record](https://github.com/vitrixLab/bnn/issues/22)
-- **P1 · Issue #30, W1.** Local commit `ccbb6acb2aeb8421e5784f7a0ce6ffd3c707e892` on `fix/nanolm-token-safety` adds token bounds and vocabulary-size checks on top of `main` at `b2828db52ef6775e72ce5c4db64a3e3d8474fd38`. The Release build succeeded. All six nanoLM harness cases passed with Clang and with GCC’s undefined-behavior sanitizer. A two-step CLI run produced byte-identical weights, vocabulary, and greedy output compared with the base. Existing checkpoints store only vocabulary size, so a different alphabet of the same size remains indistinguishable. [Issue #30 finding register](https://github.com/vitrixLab/bnn/issues/30#issuecomment-6683004590)
-- **W1 verification still open.** AddressSanitizer could not initialize on the local host. The separate `nanolm_no_args` CTest expects exit 0, while the base and candidate both return 1. Hosted CI and independent review are pending.
+- **P1 · Issue #30, W1.** The token-ID bounds and vocabulary-size fixes are on `fix/nanolm-token-safety` at `ccbb6ac`, based on `main` at `b2828db`. All 14 GitHub checks passed across four workflows. The branch has no pull request. Independent review and merge remain pending. [Fix commit](https://github.com/vitrixLab/bnn/commit/ccbb6acb2aeb8421e5784f7a0ce6ffd3c707e892) · [nanoLM CI](https://github.com/vitrixLab/bnn/actions/runs/46248604846) · [C++ engineering CI](https://github.com/vitrixLab/bnn/actions/runs/46248604803) · [Quantization CI](https://github.com/vitrixLab/bnn/actions/runs/46248604891) · [Benchmark evidence CI](https://github.com/vitrixLab/bnn/actions/runs/46248604837)
+- **W1 verification.** Hosted nanoLM CI built with ASan/UBSan on Linux. A separate GCC sandbox job ran all six tests. Locally, the Release build succeeded, all six tests passed with Clang and with GCC UBSan, and a two-step CLI run produced byte-identical weights, vocabulary, and greedy output compared with the base. Local ASan could not initialize. The separate `nanolm_no_args` CTest expects exit 0, while the base and candidate both return 1. [Hosted sanitizer build](https://github.com/vitrixLab/bnn/actions/runs/46248604846/job/141301383648) · [Hosted sandbox tests](https://github.com/vitrixLab/bnn/actions/runs/46248604846/job/141301383460)
 
 ---
 
@@ -19,7 +19,7 @@
 |------|------|------|-------------------|----------------------|--------------|
 | **P0** | Issue #21 / PR #15 — INT4/INT8 rounding gate | Issue + PR | **T9 evidence gate.** Separate acceptance gate; unrelated green CI does not satisfy it. | Blocked by Issue #22 (resume triggers). | Wait for Issue #22 trigger; then capture candidate's actual head and review evidence for that SHA. Three recorded workflow results apply to 1c1f858. |
 | **P0** | Issue #22 — PR #15 coordination | Issue | Gates resumption of PR #15. Two triggers defined: Cline pre-edit report OR user reports new PR #15 commit. | Blocks PR #15 rounding work. | Wait for trigger (a) or (b), then review rounding gate evidence. |
-| **P1** | Issue #30 — Full system architecture audit | Issue | Master audit dashboard. Five registers; workstreams W1–W8. Several findings feed into other items (quantization, benchmark evidence, nanoLM checkpoint). | Blocks W1–W8 remediation. Select one bounded work item per Issue #30 protocol. | Select one bounded audit/remediation work item; record trigger, owner, exact base SHA, file allowlist, acceptance evidence, stop condition. |
+| **P1** | Issue #30 — Full system architecture audit | Issue | W1 addresses token-ID bounds and tokenizer/model vocabulary size for N-04/N-06. | Hosted CI passed at `ccbb6ac`. Independent review is pending. | Review the W1 diff and test evidence before a merge decision. [Issue #30 remediation record](issues/Issue30.md#w1-remediation-status) |
 | **P1** | Issue #40 — nanoLM training upgrade review | Issue | Review of `feature/nanolm-training-upgrade` at cc138db. Verified 1,207,936 params (not ~810K); LR schedule already present; data-size rule unvalidated. | No PR with this branch head returned by GitHub — nothing to merge or close. | Owner disposition using current open findings: checkpoint recovery and corpus identity. |
 | **P1** | Issue #27 — nanoLM baseline and training plan | Issue | Baseline verified (14,208 params, vocab 65). Owner must decide three open questions and authorize one scoped prerequisite PR. | Dependencies await owner decision. | Owner decision on the three open questions; authorize one scoped prerequisite PR. |
 | **P2** | PR #12 — Benchmark evidence validator contract | PR | Overlapping provenance workstream; PR #13 targets #12's branch and proposes fixes for #12's outstanding findings. | Coordinate with PR #13 and Issue #30 W3. | Both CI workflows pass on PR #12 head; human reviewer from separate account before merge. |
@@ -56,7 +56,7 @@ Issue #27 (baseline verified)
 
 Issue #30 (master audit)
     └── select one bounded work item per protocol
-                          └── W1 (nanoLM token safety: N-04/N-06 at caec95f)
+                          └── W1 (N-04/N-06 at caec95f; fix at ccbb6ac awaiting review)
                           └── W5 (nanoLM checkpoint portability: N-01 at caec95f)
                           └── cc138db branch audit: failed state-file write can replace previous weights
                           └── W3 (benchmark evidence contract) — coordinates, does not hard-block
@@ -82,9 +82,8 @@ PR #8 / PR #12 / PR #13 / Issue #26
 
 ### Phase 2 — Architecture audit and nanoLM disposition (P1)
 
-5. **Select one bounded Issue #30 work item** per the Issue #30 protocol (trigger, owner, exact base SHA, file allowlist, acceptance evidence, stop condition).
-   - Select target revision first: N-04/N-06 token bounds and N-01 checkpoint portability were recorded at **caec95f**. The **cc138db** branch audit documented a different checkpoint failure (failed state-file write could replace previous weights); its first recommended repair is preserving the last recoverable checkpoint after a failed save.
-   - Recommended first candidates: W1 (nanoLM token safety) or W5 (nanoLM checkpoint portability).
+5. **Review the W1 token-safety fix.** Issue #30 recorded N-04/N-06 at `caec95f`. The candidate at `ccbb6ac` addresses bounds and vocabulary size. Existing checkpoints store only the vocabulary size, so a different alphabet of the same size remains indistinguishable. [Issue #30 finding register](https://github.com/vitrixLab/bnn/issues/30#issuecomment-6683004590)
+   - W5 checkpoint portability (N-01) remains open on the `caec95f` register. The `cc138db` training-branch audit separately recommends preserving the last recoverable checkpoint after a failed save. [Training-branch audit](system-architecture-audit-2026-11-29.md#findings)
 6. **Issue #40 disposition** — No PR exists with `feature/nanolm-training-upgrade` as head, so there is nothing to merge or close. Use the current open findings: checkpoint recovery and corpus identity. Learning-rate scheduling is already implemented on the branch; do not list it as outstanding.
 7. **Issue #27 owner decision** — Decide three open questions; authorize one scoped prerequisite PR. Note: one prerequisite PR does not deliver all three dependencies for Issue #35.
 
@@ -108,7 +107,7 @@ PR #8 / PR #12 / PR #13 / Issue #26
 | Issue #27 | Three open questions + authorize one scoped prerequisite PR | https://github.com/vitrixLab/bnn/issues/27#issuecomment-6584237206 |
 | Issue #32 | Owner ratification of governance charter | https://github.com/vitrixLab/bnn/issues/32#issuecomment-6562805209 |
 | Issue #40 | Disposition on checkpoint recovery and corpus identity (no PR to merge/close) | https://github.com/vitrixLab/bnn/issues/40#issuecomment-7253159782 |
-| Issue #30 | Select one bounded work item per protocol | https://github.com/vitrixLab/bnn/issues/30#issuecomment-6683004590 |
+| Issue #30 | Decide whether to merge W1 after independent review of `ccbb6ac` | https://github.com/vitrixLab/bnn/issues/30#issuecomment-6683004590 |
 | Issue #28 | Review PR #33 and update research summary if accepted | https://github.com/vitrixLab/bnn/issues/28#issuecomment-6582114225 |
 
 ---

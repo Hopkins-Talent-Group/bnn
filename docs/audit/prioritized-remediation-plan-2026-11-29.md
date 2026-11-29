@@ -1,0 +1,149 @@
+# Prioritized Remediation Plan — Open Issues and Pull Requests
+
+**Repository:** vitrixLab/bnn  
+**Date:** 2026-11-29  
+**Scope:** 15 open issues + 9 open pull requests (24 audit files)  
+**Source:** `docs/audit/issues/*.md` and `docs/audit/pr/*.md`
+
+## Remediation status on 29 November 2026
+
+- **P0 · Issue #21 / PR #15.** The rounding review is on hold pending a Cline pre-edit report or a new PR #15 commit reported by the user. [Issue #22 coordination record](https://github.com/vitrixLab/bnn/issues/22)
+- **P1 · Issue #30, W1.** Local commit `ccbb6acb2aeb8421e5784f7a0ce6ffd3c707e892` on `fix/nanolm-token-safety` adds token bounds and vocabulary-size checks on top of `main` at `b2828db52ef6775e72ce5c4db64a3e3d8474fd38`. The Release build succeeded. All six nanoLM harness cases passed with Clang and with GCC’s undefined-behavior sanitizer. A two-step CLI run produced byte-identical weights, vocabulary, and greedy output compared with the base. Existing checkpoints store only vocabulary size, so a different alphabet of the same size remains indistinguishable. [Issue #30 finding register](https://github.com/vitrixLab/bnn/issues/30#issuecomment-6683004590)
+- **W1 verification still open.** AddressSanitizer could not initialize on the local host. The separate `nanolm_no_args` CTest expects exit 0, while the base and candidate both return 1. Hosted CI and independent review are pending.
+
+---
+
+## 1. Priority Ranking
+
+| Rank | Item | Type | Why this priority | Blocking / Blocked by | First action |
+|------|------|------|-------------------|----------------------|--------------|
+| **P0** | Issue #21 / PR #15 — INT4/INT8 rounding gate | Issue + PR | **T9 evidence gate.** Separate acceptance gate; unrelated green CI does not satisfy it. | Blocked by Issue #22 (resume triggers). | Wait for Issue #22 trigger; then capture candidate's actual head and review evidence for that SHA. Three recorded workflow results apply to 1c1f858. |
+| **P0** | Issue #22 — PR #15 coordination | Issue | Gates resumption of PR #15. Two triggers defined: Cline pre-edit report OR user reports new PR #15 commit. | Blocks PR #15 rounding work. | Wait for trigger (a) or (b), then review rounding gate evidence. |
+| **P1** | Issue #30 — Full system architecture audit | Issue | Master audit dashboard. Five registers; workstreams W1–W8. Several findings feed into other items (quantization, benchmark evidence, nanoLM checkpoint). | Blocks W1–W8 remediation. Select one bounded work item per Issue #30 protocol. | Select one bounded audit/remediation work item; record trigger, owner, exact base SHA, file allowlist, acceptance evidence, stop condition. |
+| **P1** | Issue #40 — nanoLM training upgrade review | Issue | Review of `feature/nanolm-training-upgrade` at cc138db. Verified 1,207,936 params (not ~810K); LR schedule already present; data-size rule unvalidated. | No PR with this branch head returned by GitHub — nothing to merge or close. | Owner disposition using current open findings: checkpoint recovery and corpus identity. |
+| **P1** | Issue #27 — nanoLM baseline and training plan | Issue | Baseline verified (14,208 params, vocab 65). Owner must decide three open questions and authorize one scoped prerequisite PR. | Dependencies await owner decision. | Owner decision on the three open questions; authorize one scoped prerequisite PR. |
+| **P2** | PR #12 — Benchmark evidence validator contract | PR | Overlapping provenance workstream; PR #13 targets #12's branch and proposes fixes for #12's outstanding findings. | Coordinate with PR #13 and Issue #30 W3. | Both CI workflows pass on PR #12 head; human reviewer from separate account before merge. |
+| **P2** | PR #13 — Harden benchmark provenance validation | PR | DRAFT. Targets PR #12's branch; proposes fixes for #12's findings. | Coordinate with PR #12 (remains open during review). | Both CI workflows pass; separate human reviewer required. |
+| **P2** | PR #8 — Record truthful benchmark provenance | PR | Protected artifacts (T1). No Python source files. | Conflicts with Issue #26 (supplied patch). Coordinate with Issue #30 W3. | All cross-platform CI jobs pass before merge. |
+| **P2** | Issue #26 — Supplied benchmark/CLI patch | Issue | HOLD / NOT INTEGRATED. Conflicts with PR #8 ("No Python source files"). Omits raw_samples_ns work. | Verify canonical main; preserve raw_samples_ns; leave PR #8 untouched. Exact-base ZIP belongs to separate consolidation (Issue #30, caec95f). | Resolve conflicts through explicit scope decision; do not apply wholesale. |
+| **P3** | PR #33 — Citation audit PR | PR | DRAFT. Head SHA 1a5b50db1b7b82e3e7bcb04f55b0ce6a493f4fc3. Full base already recorded as 4628303831a1233aee5a81db8614ddb73633a6b0. | Related issue is #28, whose next action is to review PR #33 and update its research summary if accepted. | Review PR #33's citations and claims; label unverifiable claims; update research summary if accepted and merged. |
+| **P3** | Issue #35 — Rule-generalization probes (Algebraic Mind) | Issue | Depends on Issue #27's pinned vocabulary, held-out evaluation, run logging. | Authorizing one #27 prerequisite PR does not deliver all three prerequisites for #35. | Wait for Issue #27 prerequisites; then design probes for BIN1 nanoLM. |
+| **P3** | PR #37 — Qualify nanoLM research claims | PR | DRAFT. Head SHA 7588136fd42697511ec96c1a536a971259f9a190. | Depends on Issue #40 context. | Evidence-only documentation update; separate human reviewer. |
+| **P3** | Issue #36 — Publish preliminary report | Issue | Three acceptance criteria: publish Markdown on main, front matter with source + preliminary status, match published text. | Source is Academia.edu paper (not FULL_SWING_REPORT.md). | Publish Markdown on main; verify text matches source. |
+| **P3** | Issue #31 — BIN1 bit-balance/entropy diagnostics | Issue | Completed review with parity checks and C++17/MSVC failures. | Reconcile review outcomes. | Record parity results; disposition C++17/MSVC failures. |
+| **P3** | PR #16 — Cline surgical intelligence rules | PR | Repository-specific Cline instructions. | Coordinate through Issue #20. | Both CI workflows pass; separate human reviewer. |
+| **P3** | PR #17 — Clarify quantization equations | PR | DRAFT. Head SHA 2bd9f57. | Preserve PR #15 / Issue #21 as separate acceptance gate. | Correct README INT4/INT8 equations; no end-to-end INT4/BIN1 claims. |
+| **P3** | PR #39 — VITRIX-GDPx proposal | PR | Head SHA 3ea91af. | Audit GDPx/GDPval against first-party sources. | Separate verified facts from unverifiable claims. |
+| **P3** | Issue #28 — AI efficiency research distillation | Issue | Review PR #33's citations and claims; if accepted and merged, update Issue #28's research summary and reading priorities. | The research summary update awaits review, acceptance, and merge of PR #33. | Review PR #33; update research summary and reading priorities if accepted and merged. |
+| **P3** | Issue #29 — Unique Games Conjecture assessment | Issue | Research applicability to BNN verification/quantization. | Specification-only unless tested. | Literature review; applicability assessment. |
+| **P4** | Issue #20 — Coordination ledger | Issue | Canonical coordination/evidence ledger. | Referenced by Issue #30 and Issue #25. | Keep ledger current; record trigger/owner/SHA/allowlist/evidence/stop per item. |
+| **P4** | Issue #25 — Canonical rule index | Issue | Mandatory rules for every update/handoff. | Applies to all 24 items. | Keep rule index current; enforce required update format. |
+| **P4** | Issue #24 — PR #23 review directive | Issue | Records review gates for PR #23 (closed unmerged). | PR #23 disposition: closed unmerged; do not resurrect. | Record closure disposition; no action needed beyond record-keeping. |
+| **P4** | Issue #32 — AGY-CLI governance charter | Issue | Governance charter, permission matrix, acceptance tests; owner ratification pending. | Owner ratification pending before implementation. | Complete owner ratification; record charter/matrix/tests. |
+
+---
+
+## 2. Dependency Chain
+
+```
+Issue #22 (resume triggers)
+    └── gates ──► Issue #21 / PR #15 (rounding gate, T9 evidence gate)
+                          └── separate acceptance gate (does not block W2 entirely)
+
+Issue #27 (baseline verified)
+    └── owner decision: 3 open questions + authorize 1 scoped PR
+                          └── prerequisite candidates for Issue #35 (not all three delivered by one PR)
+
+Issue #30 (master audit)
+    └── select one bounded work item per protocol
+                          └── W1 (nanoLM token safety: N-04/N-06 at caec95f)
+                          └── W5 (nanoLM checkpoint portability: N-01 at caec95f)
+                          └── cc138db branch audit: failed state-file write can replace previous weights
+                          └── W3 (benchmark evidence contract) — coordinates, does not hard-block
+
+Issue #40 (nanoLM upgrade review)
+    └── open findings: checkpoint recovery and corpus identity (no PR to merge or close)
+
+PR #8 / PR #12 / PR #13 / Issue #26
+    └── coordinate; PR #13 targets #12's branch (#12 stays open)
+    └── Issue #26: verify canonical main, preserve raw_samples_ns, leave PR #8 untouched
+```
+
+---
+
+## 3. Recommended Execution Order
+
+### Phase 1 — Unblock the T9 evidence gate (P0)
+
+1. **Wait for Issue #22 trigger** — Cline pre-edit report OR user reports new PR #15 commit.
+2. **After trigger, capture the candidate's actual head SHA** — do not assume 1c1f858. The three recorded workflow results apply to 1c1f858 only.
+3. **Review rounding gate evidence for that specific SHA** — the gate stays on hold until evidence is reviewed.
+4. **Do not treat unrelated green CI as satisfying this gate** (per Issue #25 / Issue #30).
+
+### Phase 2 — Architecture audit and nanoLM disposition (P1)
+
+5. **Select one bounded Issue #30 work item** per the Issue #30 protocol (trigger, owner, exact base SHA, file allowlist, acceptance evidence, stop condition).
+   - Select target revision first: N-04/N-06 token bounds and N-01 checkpoint portability were recorded at **caec95f**. The **cc138db** branch audit documented a different checkpoint failure (failed state-file write could replace previous weights); its first recommended repair is preserving the last recoverable checkpoint after a failed save.
+   - Recommended first candidates: W1 (nanoLM token safety) or W5 (nanoLM checkpoint portability).
+6. **Issue #40 disposition** — No PR exists with `feature/nanolm-training-upgrade` as head, so there is nothing to merge or close. Use the current open findings: checkpoint recovery and corpus identity. Learning-rate scheduling is already implemented on the branch; do not list it as outstanding.
+7. **Issue #27 owner decision** — Decide three open questions; authorize one scoped prerequisite PR. Note: one prerequisite PR does not deliver all three dependencies for Issue #35.
+
+### Phase 3 — Benchmark evidence provenance (P2)
+
+8. **Coordinate PR #8, PR #12, PR #13** — PR #13 targets PR #12's branch and proposes fixes for #12's outstanding findings. PR #12 remains open during review; both receive CI and separate-account human review. Do not merge PR #12 before reviewing #13's fixes.
+9. **Resolve Issue #26 conflict** with PR #8 (no Python source files; raw_samples_ns omission). Verify canonical main, preserve raw_samples_ns, leave PR #8 untouched. The exact-base ZIP belongs to a separate consolidation effort (Issue #30 names caec95f); do not apply it to Issue #26.
+
+### Phase 4 — Remaining items (P3–P4)
+
+10. **Issue #28 / PR #33** — PR #33's next action: Issue #28 reviews PR #33's citations and claims, then updates the research summary if accepted and merged.
+11. **Issue #36** — Publish preliminary report Markdown on main with front matter.
+12. **All P3/P4 items** — Process in any order, respecting Issue #25 canonical rule index.
+
+---
+
+## 4. Items Requiring Owner Decision
+
+| Item | Decision needed | Source |
+|------|----------------|--------|
+| Issue #27 | Three open questions + authorize one scoped prerequisite PR | https://github.com/vitrixLab/bnn/issues/27#issuecomment-6584237206 |
+| Issue #32 | Owner ratification of governance charter | https://github.com/vitrixLab/bnn/issues/32#issuecomment-6562805209 |
+| Issue #40 | Disposition on checkpoint recovery and corpus identity (no PR to merge/close) | https://github.com/vitrixLab/bnn/issues/40#issuecomment-7253159782 |
+| Issue #30 | Select one bounded work item per protocol | https://github.com/vitrixLab/bnn/issues/30#issuecomment-6683004590 |
+| Issue #28 | Review PR #33 and update research summary if accepted | https://github.com/vitrixLab/bnn/issues/28#issuecomment-6582114225 |
+
+---
+
+## 5. Items Currently Blocked / On Hold
+
+| Item | Blocker | Condition to unblock |
+|------|---------|---------------------|
+| Issue #21 / PR #15 rounding gate | Issue #22 trigger | Cline pre-edit report OR new PR #15 commit; then evidence review for candidate's actual head SHA |
+| Issue #35 | Issue #27 prerequisites | Pinned vocabulary, held-out evaluation, run logging (one PR does not deliver all three) |
+| Issue #26 integration | PR #8 conflict + canonical main verification | Explicit scope decision; preserve raw_samples_ns; leave PR #8 untouched |
+
+---
+
+## 6. Constraints (Issue #25 Canonical Rule Index)
+
+- **Progress only / no waste** — report material state changes, evidence, blockers, one next action.
+- **Evidence classification** — VERIFIED / OBSERVED / INFERRED / UNKNOWN / NOT RUN / NOT AUTHORIZED. Never upgrade without evidence.
+- **Authorization** — no implementation, merge, close, rebase, force-push without explicit authorization.
+- **Required update format** — `PROGRESS | EVIDENCE | BLOCKER | NEXT AUTHORIZED ACTION`.
+- **Evidence → Mathematical Analysis → Derived Evidence ≠ Authorization.**
+- **T9 evidence gate** — Issue #21 / PR #15 remains separate and task-specific; unrelated green CI does not satisfy it.
+
+---
+
+## 7. Traceability
+
+All 24 audit files live in:
+- `docs/audit/issues/IssueNN.md` (15 files)
+- `docs/audit/pr/PRNN.md` (9 files)
+
+Each file has a dedicated `Traceability` section linking to its own GitHub record.
+
+**Review record:** `docs/audit/issue-pr-document-review-2026-11-29.md`
+
+---
+
+*End of prioritized remediation plan.*
